@@ -2,7 +2,7 @@ import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.TreeMap;
 /**
  * Клас BasicDataOperationsUsingMap реалізує операції з колекціями типу Map для зберігання пар ключ-значення.
  *
- * <p>Ключ - record {@link Oak} з характеристиками дуба, значення - місце зростання дуба.</p>
+ * <p>Ключ - record {@link Willow} з характеристиками верби, значення - місце зростання верби.</p>
  *
  * <p>Операції, які виконуються для кожного типу Map:</p>
  * <ul>
@@ -26,55 +26,55 @@ import java.util.TreeMap;
  * </ul>
  */
 public class BasicDataOperationsUsingMap {
-    private static final Oak KEY_TO_SEARCH_AND_DELETE = new Oak("Дуб скельний", 120);
-    private static final Oak KEY_TO_ADD = new Oak("Дуб монгольський", 70);
+    private static final Willow KEY_TO_SEARCH_AND_DELETE = new Willow("Верба біла", 5.6);
+    private static final Willow KEY_TO_ADD = new Willow("Верба сіра", 2.6);
 
-    private static final String VALUE_TO_SEARCH_AND_DELETE = "Софіївка";
-    private static final String VALUE_TO_ADD = "Тростянець";
+    private static final String VALUE_TO_SEARCH_AND_DELETE = "берег Дніпра";
+    private static final String VALUE_TO_ADD = "берег Росі";
 
     /**
      * Компаратор для сортування Map.Entry за значеннями String (місцем зростання).
      * Використовує природний порядок рядків - String.compareTo().
      */
-    private static final Comparator<Map.Entry<Oak, String>> CUSTOM_COMPARATOR = Map.Entry.comparingByValue();
+    private static final Comparator<Map.Entry<Willow, String>> CUSTOM_COMPARATOR = Map.Entry.comparingByValue();
 
-    private HashMap<Oak, String> hashMap;
-    private TreeMap<Oak, String> treeMap;
+    private Hashtable<Willow, String> hashtable;
+    private TreeMap<Willow, String> treeMap;
 
     /**
-     * Record Oak зберігає характеристики дуба: вид (species) і вік (age).
+     * Record Willow зберігає характеристики верби: вид (species) і довжину гілок, м (branchLength).
      *
      * <p>Record автоматично генерує:</p>
      * <ul>
-     *   <li>приватні final поля species і age та канонічний конструктор;</li>
-     *   <li>методи доступу species() і age();</li>
-     *   <li>equals() і hashCode(), які враховують усі компоненти record (species і age).</li>
+     *   <li>приватні final поля species і branchLength та канонічний конструктор;</li>
+     *   <li>методи доступу species() і branchLength();</li>
+     *   <li>equals() і hashCode(), які враховують усі компоненти record (species і branchLength).</li>
      * </ul>
      *
      * <p>Вручну реалізовано:</p>
      * <ul>
-     *   <li>compareTo() - природний порядок: вид за зростанням, потім вік за спаданням;</li>
-     *   <li>toString() - формат Oak{species='...', age=...}, доповнений хеш-кодом.</li>
+     *   <li>compareTo() - природний порядок: вид за спаданням, потім довжина гілок за зростанням;</li>
+     *   <li>toString() - формат Willow{species='...', branchLength=...}, доповнений хеш-кодом.</li>
      * </ul>
      *
-     * @param species вид дуба, наприклад "Дуб звичайний"
-     * @param age вік дерева, років
+     * @param species вид верби, наприклад "Верба плакуча"
+     * @param branchLength довжина гілок, м
      */
-    public record Oak(String species, Integer age) implements Comparable<Oak> {
+    public record Willow(String species, Double branchLength) implements Comparable<Willow> {
 
         /**
          * Компактний конструктор перевіряє, що характеристики задані.
          * Завдяки цьому в compareTo() не потрібно окремо обробляти значення null.
          */
-        public Oak {
+        public Willow {
             Objects.requireNonNull(species, "species не може бути null");
-            Objects.requireNonNull(age, "age не може бути null");
+            Objects.requireNonNull(branchLength, "branchLength не може бути null");
         }
 
         /**
-         * Порівнює цей дуб з іншим для визначення природного порядку сортування.
+         * Порівнює цю вербу з іншою для визначення природного порядку сортування.
          *
-         * <p>Критерій порівняння: вид (species) за зростанням, а для однакових видів - вік (age) за спаданням.</p>
+         * <p>Критерій порівняння: вид (species) за спаданням, а для однакових видів - довжина гілок (branchLength) за зростанням.</p>
          *
          * <p>Метод використовується:</p>
          * <ul>
@@ -83,74 +83,74 @@ public class BasicDataOperationsUsingMap {
          * </ul>
          *
          * <p>Метод узгоджений з equals(): compareTo() повертає 0 тоді й лише тоді,
-         * коли species і age однакові, тобто коли equals() повертає true.</p>
+         * коли species і branchLength однакові, тобто коли equals() повертає true.</p>
          *
-         * @param other дуб для порівняння
-         * @return від'ємне число, якщо цей дуб іде раніше за other; 0, якщо вони рівні;
-         *         додатне число, якщо цей дуб іде пізніше за other
+         * @param other верба для порівняння
+         * @return від'ємне число, якщо ця верба йде раніше за other; 0, якщо вони рівні;
+         *         додатне число, якщо ця верба йде пізніше за other
          */
         @Override
-        public int compareTo(Oak other) {
-            // Спочатку порівнюємо за видом (за зростанням)
-            int speciesComparison = this.species.compareTo(other.species);
+        public int compareTo(Willow other) {
+            // Спочатку порівнюємо за видом (за спаданням - other порівнюється з this)
+            int speciesComparison = other.species.compareTo(this.species);
             if (speciesComparison != 0) {
                 return speciesComparison;
             }
-            // Якщо види однакові, порівнюємо за віком (за спаданням - other порівнюється з this)
-            return other.age.compareTo(this.age);
+            // Якщо види однакові, порівнюємо за довжиною гілок (за зростанням)
+            return this.branchLength.compareTo(other.branchLength);
         }
 
         /**
-         * Повертає рядкове представлення дуба.
-         * Хеш-код додано, щоб у логах було видно, від чого залежить порядок елементів у HashMap.
+         * Повертає рядкове представлення верби.
+         * Хеш-код додано, щоб у логах було видно, від чого залежить порядок елементів у Hashtable.
          *
-         * @return рядок у форматі Oak{species='...', age=..., hashCode=...}
+         * @return рядок у форматі Willow{species='...', branchLength=..., hashCode=...}
          */
         @Override
         public String toString() {
-            return "Oak{species='" + species + "', age=" + age + ", hashCode=" + hashCode() + "}";
+            return "Willow{species='" + species + "', branchLength=" + branchLength + ", hashCode=" + hashCode() + "}";
         }
     }
 
     /**
      * Конструктор, який ініціалізує об'єкт готовими даними.
      *
-     * @param hashMap HashMap з початковими даними (ключ: Oak, значення: місце зростання)
-     * @param treeMap TreeMap з початковими даними (ключ: Oak, значення: місце зростання)
+     * @param hashtable Hashtable з початковими даними (ключ: Willow, значення: місце зростання)
+     * @param treeMap TreeMap з початковими даними (ключ: Willow, значення: місце зростання)
      */
-    BasicDataOperationsUsingMap(HashMap<Oak, String> hashMap, TreeMap<Oak, String> treeMap) {
-        this.hashMap = hashMap;
+    BasicDataOperationsUsingMap(Hashtable<Willow, String> hashtable, TreeMap<Willow, String> treeMap) {
+        this.hashtable = hashtable;
         this.treeMap = treeMap;
     }
 
     /**
-     * Виконує комплекс операцій з HashMap і TreeMap: пошук, виведення, сортування, додавання, видалення.
+     * Виконує комплекс операцій з Hashtable і TreeMap: пошук, виведення, сортування, додавання, видалення.
      */
     public void executeDataOperations() {
-        // Спочатку працюємо з HashMap
-        System.out.println("========= Операції з HashMap =========");
-        System.out.println("Початковий розмір HashMap: " + hashMap.size());
+        // Спочатку працюємо з Hashtable
+        System.out.println("========= Операції з Hashtable =========");
+        System.out.println("Початковий розмір Hashtable: " + hashtable.size());
 
         // Пошук до сортування
-        findByKeyInHashMap();
-        findByValueInHashMap();
-        findMinMaxKeyInHashMap();
+        findByKeyInHashtable();
+        findByValueInHashtable();
+        findMinMaxKeyInHashtable();
 
-        printHashMap();
-        sortHashMap();
-        printHashMap();
+        printHashtable();
+        sortHashtable();
+        printHashtable();
 
         // Пошук після сортування
-        findByKeyInHashMap();
-        findByValueInHashMap();
-        findMinMaxKeyInHashMap();
+        findByKeyInHashtable();
+        findByValueInHashtable();
+        findMinMaxKeyInHashtable();
 
-        addEntryToHashMap();
+        addEntryToHashtable();
 
-        removeByKeyFromHashMap();
-        removeByValueFromHashMap();
+        removeByKeyFromHashtable();
+        removeByValueFromHashtable();
 
-        System.out.println("Кінцевий розмір HashMap: " + hashMap.size());
+        System.out.println("Кінцевий розмір Hashtable: " + hashtable.size());
 
         // Потім обробляємо TreeMap
         System.out.println("\n\n========= Операції з TreeMap =========");
@@ -170,138 +170,139 @@ public class BasicDataOperationsUsingMap {
         System.out.println("Кінцевий розмір TreeMap: " + treeMap.size());
     }
 
-    // ===== Методи для HashMap =====
+    // ===== Методи для Hashtable =====
 
     /**
-     * Виводить вміст HashMap.
-     * HashMap не гарантує жодного порядку елементів: він залежить від hashCode() ключів.
+     * Виводить вміст Hashtable.
+     * Hashtable не гарантує жодного порядку елементів: він залежить від hashCode() ключів.
      */
-    private void printHashMap() {
-        System.out.println("\n=== Пари ключ-значення в HashMap ===");
+    private void printHashtable() {
+        System.out.println("\n=== Пари ключ-значення в Hashtable ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<Oak, String> entry : hashMap.entrySet()) {
+        for (Map.Entry<Willow, String> entry : hashtable.entrySet()) {
             System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
         }
 
-        PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в Hashtable");
     }
 
     /**
-     * Сортує HashMap за ключами.
-     * Використовує Collections.sort() з природним порядком Oak (Oak.compareTo())
-     * і перезаписує hashMap новою HashMap, заповненою у відсортованому порядку.
+     * Сортує Hashtable за ключами.
+     * Використовує Collections.sort() з природним порядком Willow (Willow.compareTo())
+     * і перезаписує hashtable новою Hashtable, заповненою у відсортованому порядку.
      *
-     * <p>Увага: HashMap не зберігає порядок додавання, тому після сортування порядок
-     * виведення не зміниться. Зберегти відсортований порядок може LinkedHashMap.</p>
+     * <p>Увага: Hashtable не зберігає порядок додавання, тому після сортування порядок
+     * виведення не стане впорядкованим за ключами. Зберегти відсортований порядок може LinkedHashtable.</p>
      */
-    private void sortHashMap() {
+    private void sortHashtable() {
         long timeStart = System.nanoTime();
 
-        // Створюємо список ключів і сортуємо за природним порядком Oak
-        List<Oak> sortedKeys = new ArrayList<>(hashMap.keySet());
+        // Створюємо список ключів і сортуємо за природним порядком Willow
+        List<Willow> sortedKeys = new ArrayList<>(hashtable.keySet());
         Collections.sort(sortedKeys);
 
-        // Створюємо нову HashMap і додаємо пари у порядку відсортованих ключів
-        HashMap<Oak, String> sortedHashMap = new HashMap<>();
-        for (Oak key : sortedKeys) {
-            sortedHashMap.put(key, hashMap.get(key));
+        // Створюємо нову Hashtable і додаємо пари у порядку відсортованих ключів
+        Hashtable<Willow, String> sortedHashtable = new Hashtable<>();
+        for (Willow key : sortedKeys) {
+            sortedHashtable.put(key, hashtable.get(key));
         }
 
-        // Перезаписуємо оригінальну hashMap
-        hashMap = sortedHashMap;
+        // Перезаписуємо оригінальну hashtable
+        hashtable = sortedHashtable;
 
-        PerformanceTracker.displayOperationTime(timeStart, "сортування HashMap за ключами");
+        PerformanceTracker.displayOperationTime(timeStart, "сортування Hashtable за ключами");
     }
 
     /**
-     * Здійснює пошук елемента за ключем в HashMap.
-     * Використовує Oak.hashCode() для вибору кошика та Oak.equals() для порівняння ключів.
+     * Здійснює пошук елемента за ключем в Hashtable.
+     * Використовує Willow.hashCode() для вибору кошика та Willow.equals() для порівняння ключів.
      */
-    void findByKeyInHashMap() {
+    void findByKeyInHashtable() {
         long timeStart = System.nanoTime();
 
-        boolean found = hashMap.containsKey(KEY_TO_SEARCH_AND_DELETE);
+        boolean found = hashtable.containsKey(KEY_TO_SEARCH_AND_DELETE);
 
-        PerformanceTracker.displayOperationTime(timeStart, "пошук за ключем в HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "пошук за ключем в Hashtable");
 
         if (found) {
-            String value = hashMap.get(KEY_TO_SEARCH_AND_DELETE);
+            String value = hashtable.get(KEY_TO_SEARCH_AND_DELETE);
             System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' знайдено. Місце зростання: " + value);
         } else {
-            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' відсутній в HashMap.");
+            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' відсутній в Hashtable.");
         }
     }
 
     /**
-     * Здійснює пошук елемента за значенням в HashMap.
+     * Здійснює пошук елемента за значенням в Hashtable.
      * Сортує список Map.Entry за значеннями та використовує бінарний пошук.
      */
-    void findByValueInHashMap() {
+    void findByValueInHashtable() {
         long timeStart = System.nanoTime();
 
         // Створюємо список пар та сортуємо його за значеннями
-        List<Map.Entry<Oak, String>> entries = new ArrayList<>(hashMap.entrySet());
+        List<Map.Entry<Willow, String>> entries = new ArrayList<>(hashtable.entrySet());
         Collections.sort(entries, CUSTOM_COMPARATOR);
 
-        // Тимчасова пара для пошуку: ключ не потрібен, порівнюється лише значення
-        Map.Entry<Oak, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
+        // Тимчасова пара для пошуку: ключ не потрібен, порівнюється лише значення.
+        // До Hashtable вона не додається, тому null як ключ тут допустимий
+        Map.Entry<Willow, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
 
         int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
 
-        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в Hashtable");
 
         if (position >= 0) {
-            Map.Entry<Oak, String> foundEntry = entries.get(position);
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Дуб: " + foundEntry.getKey());
+            Map.Entry<Willow, String> foundEntry = entries.get(position);
+            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Верба: " + foundEntry.getKey());
         } else {
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в HashMap.");
+            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в Hashtable.");
         }
     }
 
     /**
-     * Визначає найменший і найбільший ключі в HashMap.
-     * HashMap не зберігає порядок ключів, тому потрібен перебір усіх ключів - O(n),
-     * і сортування HashMap цього не змінює.
+     * Визначає найменший і найбільший ключі в Hashtable.
+     * Hashtable не зберігає порядок ключів, тому потрібен перебір усіх ключів - O(n),
+     * і сортування Hashtable цього не змінює.
      */
-    void findMinMaxKeyInHashMap() {
-        if (hashMap.isEmpty()) {
-            System.out.println("HashMap порожня: найменшого й найбільшого ключа немає.");
+    void findMinMaxKeyInHashtable() {
+        if (hashtable.isEmpty()) {
+            System.out.println("Hashtable порожня: найменшого й найбільшого ключа немає.");
             return;
         }
 
         long timeStart = System.nanoTime();
 
-        Oak minKey = Collections.min(hashMap.keySet());
-        Oak maxKey = Collections.max(hashMap.keySet());
+        Willow minKey = Collections.min(hashtable.keySet());
+        Willow maxKey = Collections.max(hashtable.keySet());
 
-        PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в Hashtable");
 
         System.out.println("Найменший ключ: " + minKey + ", найбільший ключ: " + maxKey);
     }
 
     /**
-     * Додає новий запис до HashMap.
+     * Додає новий запис до Hashtable.
      */
-    void addEntryToHashMap() {
+    void addEntryToHashtable() {
         long timeStart = System.nanoTime();
 
-        hashMap.put(KEY_TO_ADD, VALUE_TO_ADD);
+        hashtable.put(KEY_TO_ADD, VALUE_TO_ADD);
 
-        PerformanceTracker.displayOperationTime(timeStart, "додавання запису до HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "додавання запису до Hashtable");
 
-        System.out.println("Додано новий запис: дуб='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
+        System.out.println("Додано новий запис: верба='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
     }
 
     /**
-     * Видаляє запис з HashMap за ключем.
+     * Видаляє запис з Hashtable за ключем.
      */
-    void removeByKeyFromHashMap() {
+    void removeByKeyFromHashtable() {
         long timeStart = System.nanoTime();
 
-        String removedValue = hashMap.remove(KEY_TO_SEARCH_AND_DELETE);
+        String removedValue = hashtable.remove(KEY_TO_SEARCH_AND_DELETE);
 
-        PerformanceTracker.displayOperationTime(timeStart, "видалення за ключем з HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "видалення за ключем з Hashtable");
 
         if (removedValue != null) {
             System.out.println("Видалено запис з ключем '" + KEY_TO_SEARCH_AND_DELETE + "'. Місце зростання було: " + removedValue);
@@ -311,23 +312,23 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Видаляє записи з HashMap за значенням.
+     * Видаляє записи з Hashtable за значенням.
      */
-    void removeByValueFromHashMap() {
+    void removeByValueFromHashtable() {
         long timeStart = System.nanoTime();
 
-        List<Oak> keysToRemove = new ArrayList<>();
-        for (Map.Entry<Oak, String> entry : hashMap.entrySet()) {
+        List<Willow> keysToRemove = new ArrayList<>();
+        for (Map.Entry<Willow, String> entry : hashtable.entrySet()) {
             if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
                 keysToRemove.add(entry.getKey());
             }
         }
 
-        for (Oak key : keysToRemove) {
-            hashMap.remove(key);
+        for (Willow key : keysToRemove) {
+            hashtable.remove(key);
         }
 
-        PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з HashMap");
+        PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з Hashtable");
 
         System.out.println("Видалено " + keysToRemove.size() + " записів з місцем зростання '" + VALUE_TO_SEARCH_AND_DELETE + "'");
     }
@@ -336,13 +337,13 @@ public class BasicDataOperationsUsingMap {
 
     /**
      * Виводить вміст TreeMap.
-     * TreeMap завжди впорядкована за ключами (вид за зростанням, вік за спаданням).
+     * TreeMap завжди впорядкована за ключами (вид за спаданням, довжина гілок за зростанням).
      */
     private void printTreeMap() {
         System.out.println("\n=== Пари ключ-значення в TreeMap ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<Oak, String> entry : treeMap.entrySet()) {
+        for (Map.Entry<Willow, String> entry : treeMap.entrySet()) {
             System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
         }
 
@@ -351,7 +352,7 @@ public class BasicDataOperationsUsingMap {
 
     /**
      * Здійснює пошук елемента за ключем в TreeMap.
-     * Використовує Oak.compareTo() для навігації по червоно-чорному дереву.
+     * Використовує Willow.compareTo() для навігації по червоно-чорному дереву.
      */
     void findByKeyInTreeMap() {
         long timeStart = System.nanoTime();
@@ -375,18 +376,18 @@ public class BasicDataOperationsUsingMap {
     void findByValueInTreeMap() {
         long timeStart = System.nanoTime();
 
-        List<Map.Entry<Oak, String>> entries = new ArrayList<>(treeMap.entrySet());
+        List<Map.Entry<Willow, String>> entries = new ArrayList<>(treeMap.entrySet());
         Collections.sort(entries, CUSTOM_COMPARATOR);
 
-        Map.Entry<Oak, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
+        Map.Entry<Willow, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
 
         int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
 
         PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в TreeMap");
 
         if (position >= 0) {
-            Map.Entry<Oak, String> foundEntry = entries.get(position);
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Дуб: " + foundEntry.getKey());
+            Map.Entry<Willow, String> foundEntry = entries.get(position);
+            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Верба: " + foundEntry.getKey());
         } else {
             System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в TreeMap.");
         }
@@ -394,7 +395,7 @@ public class BasicDataOperationsUsingMap {
 
     /**
      * Визначає найменший і найбільший ключі в TreeMap.
-     * TreeMap реалізує SequencedMap (Java 21) і впорядкована за Oak.compareTo(),
+     * TreeMap реалізує SequencedMap (Java 21) і впорядкована за Willow.compareTo(),
      * тому перший і останній записи - це найменший і найбільший ключі; перебір не потрібен.
      */
     void findMinMaxKeyInTreeMap() {
@@ -405,8 +406,8 @@ public class BasicDataOperationsUsingMap {
 
         long timeStart = System.nanoTime();
 
-        Oak minKey = treeMap.firstEntry().getKey();
-        Oak maxKey = treeMap.lastEntry().getKey();
+        Willow minKey = treeMap.firstEntry().getKey();
+        Willow maxKey = treeMap.lastEntry().getKey();
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в TreeMap");
 
@@ -423,7 +424,7 @@ public class BasicDataOperationsUsingMap {
 
         PerformanceTracker.displayOperationTime(timeStart, "додавання запису до TreeMap");
 
-        System.out.println("Додано новий запис: дуб='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
+        System.out.println("Додано новий запис: верба='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
     }
 
     /**
@@ -449,14 +450,14 @@ public class BasicDataOperationsUsingMap {
     void removeByValueFromTreeMap() {
         long timeStart = System.nanoTime();
 
-        List<Oak> keysToRemove = new ArrayList<>();
-        for (Map.Entry<Oak, String> entry : treeMap.entrySet()) {
+        List<Willow> keysToRemove = new ArrayList<>();
+        for (Map.Entry<Willow, String> entry : treeMap.entrySet()) {
             if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
                 keysToRemove.add(entry.getKey());
             }
         }
 
-        for (Oak key : keysToRemove) {
+        for (Willow key : keysToRemove) {
             treeMap.remove(key);
         }
 
@@ -469,26 +470,26 @@ public class BasicDataOperationsUsingMap {
      * Головний метод для запуску програми.
      */
     public static void main(String[] args) {
-        // Початкові дані (ключ: Oak, значення: місце зростання).
+        // Початкові дані (ключ: Willow, значення: місце зростання).
         // Map.of() створює незмінну Map, тому з неї створюються копії, які можна змінювати.
-        Map<Oak, String> oaks = Map.of(
-            new Oak("Дуб звичайний", 250), "Софіївка",
-            new Oak("Дуб червоний", 80), "Голосіївський парк",
-            new Oak("Дуб скельний", 120), "Холодний Яр",
-            new Oak("Дуб звичайний", 1000), "Холодний Яр",
-            new Oak("Дуб пухнастий", 60), "Ботанічний сад імені Фоміна",
-            new Oak("Дуб болотяний", 45), "Софіївка",
-            new Oak("Дуб червоний", 35), "Ботанічний сад імені Фоміна",
-            new Oak("Дуб австрійський", 90), "Олександрія",
-            new Oak("Дуб звичайний", 500), "Олександрія",
-            new Oak("Дуб скельний", 300), "Тростянець"
+        Map<Willow, String> willows = Map.of(
+            new Willow("Верба плакуча", 6.5), "берег Дніпра",
+            new Willow("Верба біла", 4.2), "берег Росі",
+            new Willow("Верба козяча", 2.8), "берег Тясмину",
+            new Willow("Верба плакуча", 8.1), "озеро Світязь",
+            new Willow("Верба ламка", 3.9), "берег Дніпра",
+            new Willow("Верба вавилонська", 7.4), "берег Десни",
+            new Willow("Верба біла", 5.6), "берег Південного Бугу",
+            new Willow("Верба пурпурова", 1.9), "берег Сули",
+            new Willow("Верба корзинна", 2.3), "берег Ворскли",
+            new Willow("Верба козяча", 3.1), "берег Інгульця"
         );
 
-        HashMap<Oak, String> hashMap = new HashMap<>(oaks);
-        TreeMap<Oak, String> treeMap = new TreeMap<>(oaks);
+        Hashtable<Willow, String> hashtable = new Hashtable<>(willows);
+        TreeMap<Willow, String> treeMap = new TreeMap<>(willows);
 
         // Створюємо об'єкт і виконуємо операції
-        BasicDataOperationsUsingMap operations = new BasicDataOperationsUsingMap(hashMap, treeMap);
+        BasicDataOperationsUsingMap operations = new BasicDataOperationsUsingMap(hashtable, treeMap);
         operations.executeDataOperations();
     }
 }
