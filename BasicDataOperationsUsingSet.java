@@ -1,6 +1,5 @@
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -43,8 +42,9 @@ public class BasicDataOperationsUsingSet {
         analyzeDuplicates();
 
         // зберігаємо до файлу відсортовані унікальні значення з LinkedHashSet (без повторів)
-        Duration[] sortedSetValues = valueSet.toArray(new Duration[0]);
-        Arrays.sort(sortedSetValues);
+        Duration[] sortedSetValues = valueSet.stream()
+                .sorted()
+                .toArray(Duration[]::new);
         DataFileHandler.writeArrayToFile(sortedSetValues, BasicDataOperations.SORTED_FILE_PREFIX + ".set.data");
     }
 
@@ -56,11 +56,11 @@ public class BasicDataOperationsUsingSet {
         String operationName = "пошук елемента '" + valueToSearch + "' в LinkedHashSet<Duration>";
         long timeStart = System.nanoTime();
 
-        // LinkedHashSet не перебирає елементи. contains() обчислює hashCode() шуканої тривалості,
-        // за ним одразу визначає «кошик» (bucket) внутрішньої хеш-таблиці і через equals()
-        // порівнює лише ті кілька елементів, що потрапили в цей кошик.
-        // У середньому це O(1) незалежно від кількості елементів.
-        boolean elementExists = this.valueSet.contains(valueToSearch);
+        // anyMatch() перебирає елементи потоку, доки предикат не поверне true.
+        // Це лінійний пошук O(n), тоді як contains() у LinkedHashSet знаходив елемент
+        // за хеш-кодом у середньому за O(1).
+        boolean elementExists = valueSet.stream()
+                .anyMatch(value -> value.equals(valueToSearch));
 
         PerformanceTracker.displayOperationTime(timeStart, operationName);
 
@@ -83,10 +83,14 @@ public class BasicDataOperationsUsingSet {
         long timeStart = System.nanoTime();
 
         // LinkedHashSet зберігає порядок вставлення, а не порядок зростання, тому найменша
-        // і найбільша тривалості можуть лежати будь-де. Collections.min() і Collections.max()
-        // обходять усю множину ітератором і порівнюють елементи через compareTo(); кожен виклик O(n).
-        Duration minValue = Collections.min(valueSet);
-        Duration maxValue = Collections.max(valueSet);
+        // і найбільша тривалості можуть лежати будь-де. min() і max() потоку
+        // обходять усю множину і порівнюють елементи через compareTo(); кожен виклик O(n).
+        Duration minValue = valueSet.stream()
+                .min(Duration::compareTo)
+                .orElseThrow();
+        Duration maxValue = valueSet.stream()
+                .max(Duration::compareTo)
+                .orElseThrow();
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмальної i максимальної тривалості в LinkedHashSet<Duration>");
 

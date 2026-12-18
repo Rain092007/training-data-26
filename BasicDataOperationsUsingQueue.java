@@ -1,7 +1,6 @@
 import java.time.Duration;
 import java.util.Queue;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
@@ -43,8 +42,9 @@ public class BasicDataOperationsUsingQueue {
 
         // зберігаємо до файлу відсортовані значення з ConcurrentLinkedQueue (з повторами);
         // черга зберігає порядок надходження, а не зростання, тому сортуємо копію її вмісту
-        Duration[] sortedQueueValues = valueQueue.toArray(new Duration[0]);
-        Arrays.sort(sortedQueueValues);
+        Duration[] sortedQueueValues = valueQueue.stream()
+                .sorted()
+                .toArray(Duration[]::new);
         DataFileHandler.writeArrayToFile(sortedQueueValues, BasicDataOperations.SORTED_FILE_PREFIX + ".queue.data");
 
         // Вилучення виконуємо після пошуку і запису файлу, щоб вони працювали з повним складом черги.
@@ -61,9 +61,10 @@ public class BasicDataOperationsUsingQueue {
         long timeStart = System.nanoTime();
 
         // ConcurrentLinkedQueue — потокобезпечний однозв'язний список вузлів у порядку надходження (FIFO).
-        // Індексів і впорядкованості немає, тому бінарний пошук неможливий: contains() йде від голови
-        // по вузлах і порівнює кожен елемент через equals(), доки не знайде збіг. Це лінійний пошук, O(n).
-        boolean elementExists = this.valueQueue.contains(valueToSearch);
+        // Індексів і впорядкованості немає, тому бінарний пошук неможливий: anyMatch() йде від голови
+        // по вузлах і перевіряє кожен елемент через equals(), доки не знайде збіг. Це лінійний пошук, O(n).
+        boolean elementExists = valueQueue.stream()
+                .anyMatch(value -> value.equals(valueToSearch));
 
         PerformanceTracker.displayOperationTime(timeStart, operationName);
 
@@ -86,12 +87,16 @@ public class BasicDataOperationsUsingQueue {
         // відстежуємо час пошуку граничних значень
         long timeStart = System.nanoTime();
 
-        // Collections.min() і Collections.max() обходять усі елементи черги ітератором
-        // і порівнюють їх через compareTo(), тому кожен виклик займає O(n).
+        // min() і max() потоку обходять усі елементи черги
+        // і порівнюють їх через Duration::compareTo, тому кожен виклик займає O(n).
         // Черга FIFO не впорядкована за значенням, тому і мінімум, і максимум
         // можуть бути будь-де — без повного перегляду не обійтися.
-        Duration minValue = Collections.min(valueQueue);
-        Duration maxValue = Collections.max(valueQueue);
+        Duration minValue = valueQueue.stream()
+                .min(Duration::compareTo)
+                .orElseThrow();
+        Duration maxValue = valueQueue.stream()
+                .max(Duration::compareTo)
+                .orElseThrow();
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмальної i максимальної тривалості в ConcurrentLinkedQueue<Duration>");
 
